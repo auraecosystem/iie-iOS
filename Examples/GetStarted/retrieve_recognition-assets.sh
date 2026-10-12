@@ -11,38 +11,33 @@ if [[ $# -eq 0 ]] ; then
 fi
 
 ProjectRootFolder=$1
+BaseUrl="https://download.myscript.com/iink/recognitionAssets_iink_4.5"
+ZipDir="${ProjectRootFolder}/tmp-assets/zips"
+ResourcesDir="${ProjectRootFolder}/Resources"
 
-if [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/diagram.conf" ] || [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/raw-content.conf" ] || [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/math.conf" ] || [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/en_US.conf" ]  || [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/mul_Latn.conf" ]|| [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/math2.conf" ] || [ ! -f "$ProjectRootFolder/Resources/recognition-assets/conf/raw-content2.conf" ]; then
+mkdir -p "${ZipDir}"
+FirstUnzip=false
+[ -d "${ResourcesDir}/recognition-assets" ] || FirstUnzip=true
 
-echo MyScript en-US recognition assets retriever
+echo MyScript recognition assets retriever
 
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-diagram.zip
-unzip -o myscript-iink-recognition-diagram.zip -d $ProjectRootFolder/Resources/
+for ZipName in myscript-iink-recognition-diagram.zip \
+               myscript-iink-recognition-raw-content.zip \
+               myscript-iink-recognition-raw-content2.zip \
+               myscript-iink-recognition-math.zip \
+               myscript-iink-recognition-math2.zip \
+               myscript-iink-recognition-text-en_US.zip \
+               myscript-iink-handwriting-recognition.zip
+do
+    ZipFile="${ZipDir}/${ZipName}"
 
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-raw-content.zip
-unzip -o myscript-iink-recognition-raw-content.zip -d $ProjectRootFolder/Resources/
+    PreviousTimestamp=$(stat -f %m "${ZipFile}" 2>/dev/null)
 
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-raw-content2.zip
-unzip -o myscript-iink-recognition-raw-content2.zip -d $ProjectRootFolder/Resources/
+    # curl -z: download only if newer than the local copy
+    # curl -R: keep the server's date upon download
+    curl --silent --show-error --fail --location --remove-on-error -R -z "${ZipFile}" -o "${ZipFile}" "${BaseUrl}/${ZipName}"
 
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-math.zip
-unzip -o myscript-iink-recognition-math.zip -d $ProjectRootFolder/Resources/
-
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-math2.zip
-unzip -o myscript-iink-recognition-math2.zip -d $ProjectRootFolder/Resources/
-
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-recognition-text-en_US.zip
-unzip -o myscript-iink-recognition-text-en_US.zip -d $ProjectRootFolder/Resources/
-
-curl -O https://download.myscript.com/iink/recognitionAssets_iink_4.5/myscript-iink-handwriting-recognition.zip
-unzip -o myscript-iink-handwriting-recognition.zip -d $ProjectRootFolder/Resources/
-
-rm myscript-iink-recognition-diagram.zip
-rm myscript-iink-recognition-raw-content.zip
-rm myscript-iink-recognition-raw-content2.zip
-rm myscript-iink-recognition-math.zip
-rm myscript-iink-recognition-math2.zip
-rm myscript-iink-recognition-text-en_US.zip
-rm myscript-iink-handwriting-recognition.zip
-
-fi
+    if [ "${FirstUnzip}" = true ] || [ "$(stat -f %m "${ZipFile}" 2>/dev/null)" != "${PreviousTimestamp}" ]; then
+        unzip -o "${ZipFile}" -d "${ResourcesDir}"
+    fi
+done
