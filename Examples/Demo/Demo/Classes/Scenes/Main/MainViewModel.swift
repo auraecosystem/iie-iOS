@@ -65,7 +65,11 @@ class MainViewModel: NSObject {
             self.delegate?.displayNewDocumentOptions(cancelEnabled: false)
             return false
         }
-        self.openFile(file: lastOpenedFile, engineProvider: self.engineProvider)
+        let succeed = self.openFile(file: lastOpenedFile, engineProvider: self.engineProvider)
+        guard succeed else {
+            self.delegate?.displayNewDocumentOptions(cancelEnabled: false)
+            return false
+        }
         return true
     }
 
@@ -174,8 +178,8 @@ class MainViewModel: NSObject {
         }
     }
 
-    func openFile(file: File, engineProvider: EngineProvider) {
-        self.editorWorker.openFile(file: file, engineProvider: engineProvider)
+    func openFile(file: File, engineProvider: EngineProvider) -> Bool {
+        return self.editorWorker.openFile(file: file, engineProvider: engineProvider)
     }
 
     func importFile(url: URL, engineProvider: EngineProvider) {

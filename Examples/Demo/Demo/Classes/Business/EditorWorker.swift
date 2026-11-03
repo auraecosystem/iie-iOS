@@ -17,7 +17,7 @@ protocol EditorWorkerLogic {
     func zoomOut() throws
     func clear() throws
     func convert(selection: (NSObjectProtocol & IINKIContentSelection)?) throws
-    mutating func openFile(file: File, engineProvider: EngineProvider)
+    mutating func openFile(file: File, engineProvider: EngineProvider) -> Bool
     mutating func importFile(_ file: URL, engineProvider: EngineProvider)
     func resetView()
     func save() throws
@@ -154,31 +154,44 @@ class EditorWorker: EditorWorkerLogic {
         NotificationCenter.default.post(name: DisplayViewController.refreshNotification, object: nil)
     }
 
-    func openFile(file: File, engineProvider: EngineProvider) {
-        if let engine: IINKEngine = engineProvider.engine {
-            let filePath = FileManager.default.pathForFileInIinkDirectory(fileName: file.fileName) as NSString
-            // Save current state for potential rollback
-            let previousPackage = self.currentPackage
-            let previousPart = self.editor?.part
-            let previousFileName = self.currentFileName
-            self.unloadPart()
-            self.currentFileName = filePath.lastPathComponent
-            self.currentPackage = try? engine.openPackage(filePath.decomposedStringWithCanonicalMapping)
-            if let currentPackage = self.currentPackage,
-               let part: IINKContentPart = try? currentPackage.part(at: 0) {
-                do {
-                    try self.loadPart(part: part)
-                } catch {
-                    // Unknown configuration profile: restore the previous part
-                    self.currentPackage = previousPackage
-                    self.currentFileName = previousFileName
-                    if let previousPart = previousPart {
-                        try? self.loadPart(part: previousPart)
-                    }
-                    return
-                }
-            }
-            self.delegate?.didOpenFile()
+    func openFile(file: File, engineProvider: EngineProvider) -> Bool {
+        guard let engine: IINKEngine = engineProvider.engine else {
+            return false
+        }
+        let filePath = FileManager.default.pathForFileInIinkDirectory(fileName: file.fileName) as NSString
+        // Save current state for potential rollback
+        let previousPackage = self.currentPackage
+        let previousPart = self.editor?.part
+        let previousFileName = self.currentFileName
+        self.unloadPart()
+        self.currentFileName = filePath.lastPathComponent
+        self.currentPackage = try? engine.openPackage(filePath.decomposedStringWithCanonicalMapping)
+        guard let currentPackage = self.currentPackage,
+              let part: IINKContentPart = try? currentPackage.part(at: 0) else {
+            self.restorePreviousPart(previousFileName: previousFileName,
+                                     previousPackage: previousPackage,
+                                     previousPart: previousPart)
+            return false
+        }
+        do {
+            try self.loadPart(part: part)
+        } catch {
+            self.restorePreviousPart(previousFileName: previousFileName,
+                                     previousPackage: previousPackage,
+                                     previousPart: previousPart)
+            return false
+        }
+        self.delegate?.didOpenFile()
+        return true
+    }
+
+    private func restorePreviousPart(previousFileName: String,
+                                     previousPackage: IINKContentPackage?,
+                                     previousPart: IINKContentPart?) {
+        self.currentPackage = previousPackage
+        self.currentFileName = previousFileName
+        if let previousPart = previousPart {
+            try? self.loadPart(part: previousPart)
         }
     }
 
