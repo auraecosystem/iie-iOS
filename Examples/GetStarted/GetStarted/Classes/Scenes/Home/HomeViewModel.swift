@@ -41,7 +41,8 @@ class HomeViewModel: NSObject {
     // MARK: Properties
 
     var defaultPackageName: String = "New"
-    var defaultpackageType: String = PackagePartType.textDocument.getName() /* Options are : "Diagram", "Drawing", "Math", "Raw Content", "Text Document", "Text" */
+    var defaultpackageType: String = PackagePartType.rawContent.getName() /* Options are : "Diagram", "Drawing", "Math", "Raw Content", "Text Document", "Text" */
+    var configurationProfile: String = "multiple_languages" /* Includes the recognition language, see the "configurations" folder */
     weak var editor: IINKEditor?
 
     func setupModel(engineProvider: EngineProvider) {
@@ -81,11 +82,17 @@ class HomeViewModel: NSObject {
             var resultPackage: IINKContentPackage?
             let fullPath = FileManager.default.pathForFileInDocumentDirectory(fileName: packageName) + ".iink"
             resultPackage = try engine.createPackage(fullPath.decomposedStringWithCanonicalMapping)
-            // Add a blank page type Text Document
-            try resultPackage?.createPart(with: packageType)
-            if let package = resultPackage {
-                try self.editor?.part = package.part(at: 0)
+            // Add a blank page of the requested type
+            let part = try resultPackage?.createPart(with: packageType)
+            // Store the configuration profile in the part metadata, so the part can be reopened with it
+            if let part = part, let metadata = part.metadata {
+                try metadata.set(string: configurationProfile, forKey: "configuration-profile")
+                part.metadata = metadata
             }
+            // Configure the editor with the configuration profile before setting the part
+            let profilePath = Bundle.main.bundlePath + "/configurations/" + packageType + "/" + configurationProfile + ".json"
+            try self.editor?.configuration.inject(String(contentsOfFile: profilePath, encoding: .utf8))
+            try self.editor?.part = part
         } catch {
             createAlert(title: "Error", message: "An error occurred during the page creation")
             print("Error while creating package : " + error.localizedDescription)

@@ -21,6 +21,13 @@ class PartTypesViewModel {
     private var onNewPackage: Bool = false
     weak var delegate: PartTypesViewControllerDisplayLogic?
 
+    private static let newPartType = "Raw Content"
+    // Languages proposed for text recognition when creating a new part, with their configuration profile
+    private static let newPartLanguages: [(label: String, code: String, profile: String)] = [
+        (label: "Latin", code: "mul_Latn", profile: "multiple_languages"),
+        (label: "Chinese", code: "zh", profile: "chinese_languages")
+    ]
+
     // MARK: Init
 
     init(engine:IINKEngine?, cancelEnabled: Bool, onNewPackage: Bool) {
@@ -38,38 +45,21 @@ class PartTypesViewModel {
         if cancelBarButtonItemEnabled {
             cancelBarButtonItem = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(cancel))
         }
-        let partTypeModels: [PartTypeModel] = self.supportedPartTypesAndProfiles()
+        let partTypeModels: [PartTypeModel] = self.newPartTypeModels()
         self.model = PartTypesModel(partTypes: partTypeModels,
                                     createBarButtonItem: createBarButtonItem,
                                     cancelBarButtonItem: cancelBarButtonItem)
     }
 
-    private func supportedPartTypesAndProfiles() -> [PartTypeModel] {
-        var result = [PartTypeModel]()
-        if let supportedPartTypes = engine?.supportedPartTypes {
-            let configurationsPath = (Bundle.main.resourcePath ?? Bundle.main.bundlePath).appending("/configurations/")
-            for partType in supportedPartTypes {
-                // Append PartType with default config profile
-                result.append(PartTypeModel(partType: partType,
-                                            configuration: "",
-                                            displayName: partType))
-                // Then try to find custom config profiles for this PartType and append them
-                // Configs for PartTypes are json files, and they are always located in "/configurations/{PartType}/{configName}.json"
-                let partTypePath = configurationsPath.appending(partType)
-                if FileManager.default.fileExists(atPath: partTypePath),
-                   let configFiles = try? FileManager.default.contentsOfDirectory(atPath: partTypePath) {
-                    for configFile in configFiles {
-                        if configFile.hasSuffix(".json"),
-                           let profileName = configFile.split(separator: ".").first {
-                            result.append(PartTypeModel(partType: partType,
-                                                        configuration: String(profileName),
-                                                        displayName: "\(partType) (\(profileName))"))
-                        }
-                    }
-                }
-            }
+    private func newPartTypeModels() -> [PartTypeModel] {
+        guard engine?.supportedPartTypes.contains(Self.newPartType) == true else {
+            return []
         }
-        return result
+        return Self.newPartLanguages.map { language in
+            PartTypeModel(partType: Self.newPartType,
+                          configuration: language.profile,
+                          displayName: "\(language.label) (\(language.code))")
+        }
     }
 
     func selectElement(indexPath: IndexPath) {

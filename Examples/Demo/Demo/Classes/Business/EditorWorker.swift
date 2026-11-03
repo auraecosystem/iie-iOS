@@ -68,7 +68,7 @@ class EditorWorker: EditorWorkerLogic {
         // Create a new part to the package
         do {
             if var part: IINKContentPart = try self.currentPackage?.createPart(with: partTypeCreationModel.partType.partType) {
-                // Set its configuration profile
+                // Set its configuration profile, which defines the recognition language stored by the part when it is first set to the Editor
                 self.setPartConfigurationProfile(part: &part, configuration: partTypeCreationModel.partType.configuration)
                 // Then load it
                 try self.loadPart(part: part)
@@ -378,7 +378,11 @@ class EditorWorker: EditorWorkerLogic {
         // Inform delegate
         let partCount = self.currentPackage?.partCount() ?? 0
         let index: Int = self.currentPackage?.index(of: part) ?? 0
-        let title = String(format: "%@ - %@", self.currentFileName, part.type)
+        var title = String(format: "%@ - %@", self.currentFileName, part.type)
+        // Some parts are not associated with a language (e.g. Math, Drawing)
+        if let language = try? part.language(), !language.isEmpty {
+            title += " (\(language))"
+        }
         self.delegate?.didLoadPart(title: title, index: index, partCount: partCount)
     }
 }

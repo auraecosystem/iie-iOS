@@ -39,6 +39,7 @@
 		554547BB1F4B0367002C309C /* recognition-assets in Resources */ = {isa = PBXBuildFile; fileRef = 554547BA1F4B0367002C309C /* recognition-assets */; };
 		55BCF1001F4746A80065868A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BCF0E21F4746A80065868A /* AppDelegate.swift */; };
 		55BCF1021F4746A80065868A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 55BCF0E81F4746A80065868A /* Assets.xcassets */; };
+		7A3C1E022E9F4B1000C0FFEE /* configurations in Resources */ = {isa = PBXBuildFile; fileRef = 7A3C1E012E9F4B1000C0FFEE /* configurations */; };
 		A8710C891F756FD30034BEC7 /* MyCertificate.c in Sources */ = {isa = PBXBuildFile; fileRef = A8710C881F756FD30034BEC7 /* MyCertificate.c */; };
 		B0AA591A2006101700D408A5 /* SmartGuideViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = B0AA59192006101600D408A5 /* SmartGuideViewController.mm */; };
 /* End PBXBuildFile section */
@@ -77,6 +78,7 @@
 		554A0B6D1F4745DF00C30FE6 /* GetStarted.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GetStarted.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		55BCF0E21F4746A80065868A /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		55BCF0E81F4746A80065868A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7A3C1E012E9F4B1000C0FFEE /* configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = configurations; path = ../../../../configurations; sourceTree = "<group>"; };
 		55BCF0FA1F4746A80065868A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A8710C481F756E680034BEC7 /* IInkUIReferenceImplementation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IInkUIReferenceImplementation.h; sourceTree = "<group>"; };
 		A8710C871F756FD30034BEC7 /* MyCertificate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MyCertificate.h; sourceTree = "<group>"; };
@@ -232,6 +234,7 @@
 			children = (
 				554547BA1F4B0367002C309C /* recognition-assets */,
 				55BCF0E81F4746A80065868A /* Assets.xcassets */,
+				7A3C1E012E9F4B1000C0FFEE /* configurations */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -345,6 +348,7 @@
 			files = (
 				554547BB1F4B0367002C309C /* recognition-assets in Resources */,
 				55BCF1021F4746A80065868A /* Assets.xcassets in Resources */,
+				7A3C1E022E9F4B1000C0FFEE /* configurations in Resources */,
 				0489C68C26D399B80005091C /* Main.storyboard in Resources */,
 				0489C68B26D399B80005091C /* LaunchScreen.storyboard in Resources */,
 			);

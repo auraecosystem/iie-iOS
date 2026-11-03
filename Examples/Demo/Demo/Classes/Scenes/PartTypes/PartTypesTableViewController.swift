@@ -24,6 +24,7 @@ class PartTypesTableViewController: UITableViewController, Storyboarded {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        self.title = "Choose language"
         self.viewModel?.delegate = self
         self.bindViewModel()
         self.configureTableView()
