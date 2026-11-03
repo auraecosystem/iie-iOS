@@ -92,6 +92,11 @@ extension DisplayViewModel : IINKIRenderTarget {
     func releaseOffscreenRenderCanvas(_ canvas: IINKICanvas) {
         if let canvasCast:Canvas = canvas as? Canvas {
             canvasCast.context?.restoreGState()
+            // iink calls this on its render threads, which have no autorelease pool, so the
+            // Canvas itself outlives this call. Drop the surface context here: once the
+            // surface is released its bitmap is freed, and a Canvas still holding the context
+            // would keep CoreGraphics state alive around a dangling buffer.
+            canvasCast.context = nil
         }
     }
 

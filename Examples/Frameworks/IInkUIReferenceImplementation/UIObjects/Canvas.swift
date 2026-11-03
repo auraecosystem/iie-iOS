@@ -241,10 +241,8 @@ extension Canvas : IINKICanvas {
     }
 
     func drawObject(_ url: String, mimeType: String, region rect: CGRect) {
-        guard let imageData: Data = self.imageLoader?.imageData(from: url) as Data?,
-              let image: UIImage = UIImage(data: imageData),
-              let cgImage = image.cgImage,
-              mimeType.contains("image") else {
+        guard mimeType.contains("image"),
+              let cgImage = self.imageLoader?.decodedImage(from: url) else {
             return
         }
         self.context?.saveGState()
@@ -274,20 +272,26 @@ extension Canvas : IINKICanvas {
     func blendOffscreen(_ offscreenId: UInt32, src: CGRect, dest: CGRect, color: UInt32) {
         guard let offscreenRenderSurfaces = self.offscreenRenderSurfaces else { return }
         guard let surfaceContext = offscreenRenderSurfaces.getSurfaceContext(forId: offscreenId) else { return }
-        guard let image = surfaceContext.makeImage() else { return }
         let scale = offscreenRenderSurfaces.scale
         let size = offscreenRenderSurfaces.getSurfaceSize(forId: offscreenId)
 
-        self.context?.saveGState()
-        self.context?.clip(to: dest)
-        let alpha:CGFloat = CGFloat(color & 0xff) / 255.0
-        self.context?.setAlpha(alpha)
-        let src_ = CGRect(x: src.origin.x * scale, y: src.origin.y * scale, width: src.width * scale, height: src.height * scale)
-        let x:CGFloat = dest.origin.x - src_.origin.x / src_.size.width * dest.size.width
-        let y:CGFloat = dest.origin.y - src_.origin.y / src_.size.height * dest.size.height
-        let width:CGFloat = size.width / src_.size.width * dest.size.width
-        let height:CGFloat = size.height / src_.size.height * dest.size.height
-        self.context?.draw(image, in: CGRect(x: x, y: y, width: width, height: height))
-        self.context?.restoreGState()
+        // This runs on iink's render threads, which have no autorelease pool: without an
+        // explicit one the snapshot of the whole surface stays alive for the life of the
+        // process. Draining it here also guarantees the snapshot is gone before iink draws
+        // into the surface again, so its copy-on-write backing is never duplicated.
+        autoreleasepool {
+            guard let image = surfaceContext.makeImage() else { return }
+            self.context?.saveGState()
+            self.context?.clip(to: dest)
+            let alpha:CGFloat = CGFloat(color & 0xff) / 255.0
+            self.context?.setAlpha(alpha)
+            let src_ = CGRect(x: src.origin.x * scale, y: src.origin.y * scale, width: src.width * scale, height: src.height * scale)
+            let x:CGFloat = dest.origin.x - src_.origin.x / src_.size.width * dest.size.width
+            let y:CGFloat = dest.origin.y - src_.origin.y / src_.size.height * dest.size.height
+            let width:CGFloat = size.width / src_.size.width * dest.size.width
+            let height:CGFloat = size.height / src_.size.height * dest.size.height
+            self.context?.draw(image, in: CGRect(x: x, y: y, width: width, height: height))
+            self.context?.restoreGState()
+        }
     }
 }

@@ -22,6 +22,7 @@ class OffscreenRenderSurfaces : NSObject {
     // MARK: - Methods
 
     @objc func addSurface(width:Int, height:Int) -> UInt32 {
+        guard width > 0, height > 0 else { return 0 }
         let bytesPerRow = 4 * width
         let dataSize = bytesPerRow * height
         let data = UnsafeMutableRawPointer.allocate(byteCount: dataSize, alignment: MemoryLayout<UInt8>.alignment)
