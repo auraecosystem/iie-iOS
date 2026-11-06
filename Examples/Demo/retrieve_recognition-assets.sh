@@ -11,7 +11,7 @@ if [[ $# -eq 0 ]] ; then
 fi
 
 ProjectRootFolder=$1
-BaseUrl="https://download.myscript.com/iink/recognitionAssets_iink_4.5"
+BaseUrl="https://download.myscript.com/iink/recognitionAssets_iink_4.6"
 ZipDir="${ProjectRootFolder}/tmp-assets/zips"
 ResourcesDir="${ProjectRootFolder}/Resources"
 
