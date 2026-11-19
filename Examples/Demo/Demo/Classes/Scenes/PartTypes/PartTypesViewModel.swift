@@ -24,7 +24,7 @@ class PartTypesViewModel {
     private static let newPartType = "Raw Content"
     // Languages proposed for text recognition when creating a new part, with their configuration profile
     private static let newPartLanguages: [(label: String, code: String, profile: String)] = [
-        (label: "Latin", code: "mul_Latn", profile: "multiple_languages"),
+        (label: "Latin", code: "mul_Latn", profile: "latin_languages"),
         (label: "Chinese", code: "zh", profile: "chinese_languages")
     ]
 

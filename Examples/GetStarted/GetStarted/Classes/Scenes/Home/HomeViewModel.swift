@@ -42,7 +42,7 @@ class HomeViewModel: NSObject {
 
     var defaultPackageName: String = "New"
     var defaultpackageType: String = PackagePartType.rawContent.getName() /* Options are : "Diagram", "Drawing", "Math", "Raw Content", "Text Document", "Text" */
-    var configurationProfile: String = "multiple_languages" /* Includes the recognition language, see the "configurations" folder */
+    var configurationProfile: String = "latin_languages" /* Includes the recognition language, see the "configurations" folder */
     weak var editor: IINKEditor?
 
     func setupModel(engineProvider: EngineProvider) {
